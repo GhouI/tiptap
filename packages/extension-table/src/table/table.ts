@@ -35,6 +35,7 @@ import type { EditorView, NodeView } from '@tiptap/pm/view'
 
 import { type TableCellAlign, normalizeTableCellAlign } from '../utils/parseAlign.js'
 import { TableView } from './TableView.js'
+import { canInsertTable } from './utilities/canInsertTable.js'
 import { createColGroup } from './utilities/createColGroup.js'
 import { createTable } from './utilities/createTable.js'
 import { deleteTableWhenAllCellsSelected } from './utilities/deleteTableWhenAllCellsSelected.js'
@@ -429,6 +430,10 @@ export const Table = Node.create<TableOptions>({
         ({ rows = 3, cols = 3, withHeaderRow = true } = {}) =>
         ({ tr, dispatch, editor }) => {
           const node = createTable(editor.schema, rows, cols, withHeaderRow)
+
+          if (!canInsertTable(tr.selection, node.type)) {
+            return false
+          }
 
           if (dispatch) {
             const offset = tr.selection.from + 1
